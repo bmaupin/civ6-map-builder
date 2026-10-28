@@ -1,5 +1,5 @@
-import { Button, Input, Label, Surface, TextField } from '@heroui/react';
-import { useRef, useState } from 'react';
+import { Button, Input, Label, Link, Surface, TextField } from '@heroui/react';
+import { useEffect, useRef, useState } from 'react';
 import { AppMap, type GeographicBounds } from '~/utils/appmap';
 
 const endpoint =
@@ -150,7 +150,25 @@ export default function BiomeTest() {
 
   const [output, setOutput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [map, setMap] = useState(null);
+  const [map, setMap] = useState<Civ6Map | null>(null);
+
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!map) {
+      setDownloadUrl(null);
+      return;
+    }
+
+    const blob = new Blob([new Uint8Array(map.export()).buffer], {
+      type: 'application/octet-stream',
+    });
+    const url = URL.createObjectURL(blob);
+
+    setDownloadUrl(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [map]);
 
   async function handleLookup() {
     setLoading(true);
@@ -262,6 +280,13 @@ export default function BiomeTest() {
         </Button>
         <pre role="status">{output}</pre>
         {map && <MapPreview map={map} />}
+        {downloadUrl && (
+          <Button>
+            <a href={downloadUrl} download="map.Civ6Map">
+              Download map
+            </a>
+          </Button>
+        )}
       </div>
     </main>
   );

@@ -81,4 +81,8 @@ export class Civ6Map {
   getInfo() {
     return this.getResultAsObject('SELECT * FROM Map') as Civ6MapInfo;
   }
+
+  export(): Uint8Array<ArrayBufferLike> {
+    return this.db.export();
+  }
 }
