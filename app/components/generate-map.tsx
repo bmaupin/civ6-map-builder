@@ -2,7 +2,10 @@ import { Button, Input, Label, Link, Surface, TextField } from '@heroui/react';
 import { useEffect, useState } from 'react';
 import { AppMap } from '~/utils/appmap';
 
-import { assignPlotTerrains, getClimateZones } from '~/utils/terrain';
+import {
+  generatePlotsFromClimateZones,
+  getClimateZones,
+} from '~/utils/terrain';
 import MapPreview from './map-preview';
 import { Civ6Map } from '~/utils/civ6map';
 
@@ -47,8 +50,9 @@ export default function GenerateMap() {
       const result = await getClimateZones(map.bounds);
 
       if (result.features.length > 0) {
-        assignPlotTerrains(map, result);
-        const civ6Map = await Civ6Map.fromData(await map.export());
+        const plots = generatePlotsFromClimateZones(map, result);
+        const civ6Map = await Civ6Map.fromBlankMap();
+        civ6Map.updatePlots(plots);
 
         setMap(civ6Map);
       } else {
