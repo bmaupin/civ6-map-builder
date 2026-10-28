@@ -1,24 +1,24 @@
-import { Civ6Map, type Civ6MapInfo, type Civ6MapPlot } from '~/utils/civ6map';
+import { Civ6Map, type Civ6MapPlot } from '~/utils/civ6map';
 import { useEffect, useRef } from 'react';
 
-const terrain2color = {
-  TERRAIN_COAST: '#16396c',
-  TERRAIN_DESERT: '#b18e35',
-  TERRAIN_DESERT_HILLS: '#b18e35',
-  TERRAIN_DESERT_MOUNTAIN: '#b18e35',
-  TERRAIN_GRASS: '#2b3317',
-  TERRAIN_GRASS_HILLS: '#2b3317',
-  TERRAIN_GRASS_MOUNTAIN: '#2b3317',
+const terrainToColour = {
+  TERRAIN_COAST: 'RoyalBlue',
+  TERRAIN_DESERT: 'SandyBrown',
+  TERRAIN_DESERT_HILLS: 'SandyBrown',
+  TERRAIN_DESERT_MOUNTAIN: 'Grey',
+  TERRAIN_GRASS: 'DarkOliveGreen',
+  TERRAIN_GRASS_HILLS: 'DarkOliveGreen',
+  TERRAIN_GRASS_MOUNTAIN: 'Grey',
   TERRAIN_OCEAN: 'DarkBlue',
-  TERRAIN_PLAINS: '#90aa6e',
-  TERRAIN_PLAINS_HILLS: '#90aa6e',
-  TERRAIN_PLAINS_MOUNTAIN: '#90aa6e',
-  TERRAIN_SNOW: '#eceeee',
-  TERRAIN_SNOW_HILLS: '#eceeee',
-  TERRAIN_SNOW_MOUNTAIN: '#eceeee',
-  TERRAIN_TUNDRA: '#a09b90',
-  TERRAIN_TUNDRA_HILLS: '#a09b90',
-  TERRAIN_TUNDRA_MOUNTAIN: '#a09b90',
+  TERRAIN_PLAINS: 'OliveDrab',
+  TERRAIN_PLAINS_HILLS: 'OliveDrab',
+  TERRAIN_PLAINS_MOUNTAIN: 'Grey',
+  TERRAIN_SNOW: 'WhiteSmoke',
+  TERRAIN_SNOW_HILLS: 'WhiteSmoke',
+  TERRAIN_SNOW_MOUNTAIN: 'Grey',
+  TERRAIN_TUNDRA: 'DarkGray',
+  TERRAIN_TUNDRA_HILLS: 'DarkGray',
+  TERRAIN_TUNDRA_MOUNTAIN: 'Grey',
 };
 
 function drawMap(
@@ -41,7 +41,7 @@ function drawMap(
     const x = plot.ID % width;
     const y = Math.floor(plot.ID / width);
 
-    context.fillStyle = terrain2color[plot.TerrainType];
+    context.fillStyle = terrainToColour[plot.TerrainType];
     context.fillRect(
       x * tileSize,
       (height - 1 - y) * tileSize,

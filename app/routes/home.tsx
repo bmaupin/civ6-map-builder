@@ -1,10 +1,7 @@
 import type { Route } from './+types/home';
 
-// import mapUrl from '../../data/Empty 36x24.Civ6Map?url';
-import mapUrl from '../../data/Sumeria2.Civ6Map?url';
-import { Civ6Map } from '~/utils/civ6map';
-import MapPreview from '~/components/map-preview';
-import BiomeTest from '~/components/biome-test';
+import GenerateMap from '~/components/generate-map';
+import ExistingMap from '~/components/existing-map';
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -13,21 +10,11 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function clientLoader() {
-  const response = await fetch(mapUrl);
-  if (!response.ok) {
-    throw new Error(`Failed to load map: ${response.status}`);
-  }
-  const bytes = new Uint8Array(await response.arrayBuffer());
-
-  return await Civ6Map.fromData(bytes);
-}
-
-export default function Home({ loaderData }: Route.ComponentProps) {
+export default function Home() {
   return (
     <div>
-      <MapPreview map={loaderData} />
-      <BiomeTest />
+      <ExistingMap />
+      <GenerateMap />
     </div>
   );
 }
