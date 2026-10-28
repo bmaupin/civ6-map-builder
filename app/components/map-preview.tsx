@@ -1,5 +1,3 @@
-import mapUrl from '../../data/Empty 36x24.Civ6Map?url';
-// import mapUrl from '../../data/Sumeria.Civ6Map?url';
 import { Civ6Map, type Civ6MapInfo, type Civ6MapPlot } from '~/utils/civ6map';
 import { useEffect, useRef } from 'react';
 

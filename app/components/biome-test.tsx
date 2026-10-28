@@ -7,15 +7,20 @@ const endpoint =
 
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import { assignPlotTerrains } from '~/utils/terrain';
+import MapPreview from './map-preview';
+import { Civ6Map } from '~/utils/civ6map';
 
 interface ClimateZoneProperties {
   CLIMATE: string;
 }
 
-interface ClimateZonesResponse extends FeatureCollection<
+type ClimateZones = FeatureCollection<
   Polygon | MultiPolygon,
   ClimateZoneProperties
-> {
+>;
+
+interface ClimateZonesResponse extends ClimateZones {
   exceededTransferLimit?: boolean;
 }
 
@@ -90,15 +95,15 @@ function getClimateAt(
   return null;
 }
 
-const climate2color = {
-  // TERRAIN_COAST: '#16396c',
-  // Desert
-  Arid: '#b18e35',
-  // Plains
-  'Semi-arid': '#90aa6e',
-  // Grassland
-  Mediterranean: '#2b3317',
-};
+// const climate2color = {
+//   // TERRAIN_COAST: '#16396c',
+//   // Desert
+//   Arid: '#b18e35',
+//   // Plains
+//   'Semi-arid': '#90aa6e',
+//   // Grassland
+//   Mediterranean: '#2b3317',
+// };
 
 interface MapPlot {
   x: number;
@@ -106,45 +111,46 @@ interface MapPlot {
   climate: string;
 }
 
-function drawMap(
-  canvas: HTMLCanvasElement,
-  width: number,
-  height: number,
-  plots: MapPlot[],
-) {
-  const tileSize = 8;
+// function drawMap(
+//   canvas: HTMLCanvasElement,
+//   width: number,
+//   height: number,
+//   plots: MapPlot[],
+// ) {
+//   const tileSize = 8;
 
-  canvas.width = width * tileSize;
-  canvas.height = height * tileSize;
+//   canvas.width = width * tileSize;
+//   canvas.height = height * tileSize;
 
-  const context = canvas.getContext('2d');
-  if (!context) {
-    throw new Error('Canvas 2D is unavailable');
-  }
+//   const context = canvas.getContext('2d');
+//   if (!context) {
+//     throw new Error('Canvas 2D is unavailable');
+//   }
 
-  for (const plot of plots) {
-    const x = plot.x;
-    const y = plot.y;
+//   for (const plot of plots) {
+//     const x = plot.x;
+//     const y = plot.y;
 
-    if (plot.climate) {
-      context.fillStyle = climate2color[plot.climate];
-    } else {
-      context.fillStyle = 'DarkBlue';
-    }
-    context.fillRect(
-      x * tileSize,
-      (height - 1 - y) * tileSize,
-      tileSize,
-      tileSize,
-    );
-  }
-}
+//     if (plot.climate) {
+//       context.fillStyle = climate2color[plot.climate];
+//     } else {
+//       context.fillStyle = 'DarkBlue';
+//     }
+//     context.fillRect(
+//       x * tileSize,
+//       (height - 1 - y) * tileSize,
+//       tileSize,
+//       tileSize,
+//     );
+//   }
+// }
 
 export default function BiomeTest() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  // const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [output, setOutput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [map, setMap] = useState(null);
 
   async function handleLookup() {
     setLoading(true);
@@ -164,29 +170,34 @@ export default function BiomeTest() {
       const result = await getClimateZones(map.bounds);
 
       if (result.features.length > 0) {
-        const plots = [];
-        for (let mapY = 0; mapY < map.dimensions.height; mapY++) {
-          const row = [];
-          for (let mapX = 0; mapX < map.dimensions.width; mapX++) {
-            const tileCoordinates = map.getTileCentreCoordinates({
-              x: mapX,
-              y: mapY,
-            });
-            plots.push({
-              x: mapX,
-              y: mapY,
-              climate: getClimateAt(
-                result,
-                tileCoordinates.latitudeY,
-                tileCoordinates.longitudeX,
-              ),
-            });
-          }
-        }
+        assignPlotTerrains(map, result);
+        const civ6MapReader = await Civ6Map.fromData(await map.export());
 
-        const canvas = canvasRef.current;
-        canvas &&
-          drawMap(canvas, map.dimensions.width, map.dimensions.height, plots);
+        setMap(civ6MapReader);
+
+        // const plots = [];
+        // for (let mapY = 0; mapY < map.dimensions.height; mapY++) {
+        //   const row = [];
+        //   for (let mapX = 0; mapX < map.dimensions.width; mapX++) {
+        //     const tileCoordinates = map.getTileCentreCoordinates({
+        //       x: mapX,
+        //       y: mapY,
+        //     });
+        //     plots.push({
+        //       x: mapX,
+        //       y: mapY,
+        //       climate: getClimateAt(
+        //         result,
+        //         tileCoordinates.latitudeY,
+        //         tileCoordinates.longitudeX,
+        //       ),
+        //     });
+        //   }
+        // }
+
+        // const canvas = canvasRef.current;
+        // canvas &&
+        //   drawMap(canvas, map.dimensions.width, map.dimensions.height, plots);
       } else {
         setOutput('No climate data found at this location');
       }
@@ -250,12 +261,7 @@ export default function BiomeTest() {
           {loading ? 'Loading…' : 'Generate map'}
         </Button>
         <pre role="status">{output}</pre>
-        <canvas
-          id="map-preview"
-          ref={canvasRef}
-          aria-label="Map terrain preview"
-          style={{ maxWidth: '100%', height: 'auto' }}
-        />
+        {map && <MapPreview map={map} />}
       </div>
     </main>
   );
