@@ -20,20 +20,19 @@ interface PlotCoordinates {
   y: number;
 }
 
-interface AppMapProperties {
+interface GeographicPlotMapProperties {
   dimensions: MapDimensions;
   bounds: GeographicBounds;
 }
 
-// Intermediate representation of the map used by the app which will be used to
-// generate a Civ6Map file
-export class AppMap {
+// Utility class for translating a geographic map to plots we need to generate a Civ 6 map
+export class GeographicPlotMap {
   readonly bounds: Readonly<GeographicBounds>;
   readonly dimensions: Readonly<MapDimensions>;
   // TODO: This is a hack to represent width/height of a tile in latitude
   readonly tileToLatitudeHack: Readonly<number>;
 
-  constructor({ dimensions, bounds }: AppMapProperties) {
+  constructor({ dimensions, bounds }: GeographicPlotMapProperties) {
     this.dimensions = dimensions;
     [this.bounds, this.tileToLatitudeHack] = this.normaliseBounds(bounds);
   }

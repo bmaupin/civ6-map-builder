@@ -1,6 +1,6 @@
 import { Button, Input, Label, Link, Surface, TextField } from '@heroui/react';
 import { useEffect, useState } from 'react';
-import { AppMap } from '~/utils/appmap';
+import { GeographicPlotMap } from '~/utils/geographicplotmap';
 
 import {
   generatePlotsFromClimateZones,
@@ -37,7 +37,7 @@ export default function GenerateMap() {
     setOutput('');
 
     try {
-      const map = new AppMap({
+      const map = new GeographicPlotMap({
         dimensions: { height: 24, width: 36 },
         bounds: {
           north: 52.925276,

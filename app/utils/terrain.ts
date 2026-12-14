@@ -1,6 +1,6 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import type { AppMap, GeographicBounds } from './appmap';
+import type { GeographicPlotMap, GeographicBounds } from './geographicplotmap';
 import type { Civ6MapPlot, Civ6TerrainType } from './civ6map';
 
 interface ClimateZoneProperties {
@@ -101,7 +101,7 @@ const climateToTerrain = (climate: string | null): Civ6TerrainType => {
 };
 
 export const generatePlotsFromClimateZones = (
-  map: AppMap,
+  map: GeographicPlotMap,
   climateZones: ClimateZones,
 ): Civ6MapPlot[] => {
   let plotIndex = 0;
